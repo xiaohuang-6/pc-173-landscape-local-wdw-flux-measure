@@ -1,0 +1,30 @@
+{
+  "file_count": 23,
+  "files": {
+    ".gitignore": "8d91bed99786513d2071d268fe708850f0d27d92e4a1dfc625c8d136c05649bc",
+    "LICENSE": "f6b3e1aaad7175ba4dad6cea4746910e96a23c74db17fd14d3c1feeba048cebe",
+    "README.md": "0ddc8dc2a0bdda69e1d4fa025ba22edafff7bac2c9a8786f9dc471ca32a011a9",
+    "log.md": "8d86f4143b894074c3c93754b8e1e699c412595c2629d1070e8a9119f52e682f",
+    "proof.md": "8685887da2db277751c912088940689e382b16b11559d3bd0d7448372bba09c4",
+    "results/cpp_summary.json": "5a4177577065232ad626bed4c6da63fc02975333024ced4e3bbf09778edc4eca",
+    "results/source_audit.json": "650b6f57a0ddc156d23518e33e52f988ceff633499c1779ac5a4ce73e704604c",
+    "results/theorem1_summary.json": "a861fd095ac38a9b5fd522906a8fc53af17bd41880771073b6264d282a6175ed",
+    "results/theorem2_summary.json": "46447433cb6f1881b95d373d1a73b5f054c607dd23a4c617172101eb7d1ce91b",
+    "results/theorem3_summary.json": "1abd23381054a8dd54f1dfffedc6623f8b0a7a7eb9f01136a0519c136ab174a2",
+    "results/theorem4_summary.json": "b8f663f6bc951baedb6de0fce2f2bc2ae9d7108c6c5505a037abf28a4b9f6c74",
+    "results/theorem5_summary.json": "12e50f8ef25b1d6dd85acf8468de953f52c7e84ab9afe9997d712cc95d11b67d",
+    "scripts/arb_utils.py": "6157fbb7fe13c783102fa0b05cb4874e4e4a902c229ca672543f0be551cd297b",
+    "scripts/audit_sources.py": "d0e1db709cf60cb88e1d9ee0f14a406b2c67df3e2b800c258504e97ff8f3c087",
+    "scripts/check_all.py": "61cbed1f6fdc617b4b51c7cb7835f13aecd10e00083431ec68443a7ba64f16fb",
+    "scripts/cpp_verifier.cpp": "75763eac8bf07f163ae5ec085eae8b58da7f00d67e66f56377ab565dade06013",
+    "scripts/theorem1_wdw_measures.py": "c426c6e56a2eb4a9991bd4f6e1c22ee703c0687c2c37cc8e7f30d7bf4e0a83e9",
+    "scripts/theorem2_minisuperspace_cdl.py": "53cff68db0df849a16c3b7a291e8bc510124cbc2470f5889d70b4c8557c68827",
+    "scripts/theorem3_bp_landscape.py": "cb4517c05536d607fa3e6eb9811fb17968b48364fd3dee76b99b5f30c1b56b36",
+    "scripts/theorem4_counting_vs_dynamics.py": "8573767b3dd8439b2a82758604f7db552495c949206a966ba087df63996498af",
+    "scripts/theorem5_stability_bounds.py": "1449e4c1ead34b6cdd0e1b1ccdf721634e4a871ac69558d5316e0bda83213df8",
+    "trace/events.jsonl": "ca56079c79236a973d8035dd5f6f1a6c07575134489115521fe638e9ad0d9259",
+    "verify.sh": "92c2a2dc18812b6413cbac4bd75ebcd30917ce24bcfb8bd4a3c187202bbea90e"
+  },
+  "problem": "PC-173",
+  "schema": "pc-manifest/1"
+}

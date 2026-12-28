@@ -1,0 +1,386 @@
+{
+  "all_passed": true,
+  "analytic": true,
+  "gamma_perturbation_regime_comparison": {
+    "controlled_alpha_050": {
+      "alpha": "0.50",
+      "bound_holds": true,
+      "certified_bound": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "2.3529411764706e-1",
+        "is_finite": true,
+        "lo": "2.3529411764705e-1",
+        "mid": "2.3529411764706e-1",
+        "rad": "1.00000000000e-14"
+      },
+      "delta_eta": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "5.2631578947369e-2",
+        "is_finite": true,
+        "lo": "5.2631578947368e-2",
+        "mid": "5.2631578947368e-2",
+        "rad": "1.00000000000e-15"
+      },
+      "eps_rate_perturbation": "0.05",
+      "in_certified_regime_delta_eta_lt_1_minus_alpha": true,
+      "label": "controlled_terminal_buffered",
+      "observed_Dweighted_rel_err": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "1.0526315789474e-1",
+        "is_finite": true,
+        "lo": "1.0526315789473e-1",
+        "mid": "1.0526315789474e-1",
+        "rad": "1.00000000000e-14"
+      },
+      "observed_max_phat_rel_err": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "5.3635935252175e-2",
+        "is_finite": true,
+        "lo": "5.3635935252174e-2",
+        "mid": "5.3635935252174e-2",
+        "rad": "1.00000000000e-15"
+      }
+    },
+    "moderate_alpha_090": {
+      "alpha": "0.90",
+      "bound_holds": true,
+      "certified_bound": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "2.2222222222223e+0",
+        "is_finite": true,
+        "lo": "2.2222222222222e+0",
+        "mid": "2.2222222222222e+0",
+        "rad": "1.00000000000e-13"
+      },
+      "delta_eta": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "1.8181818181819e-2",
+        "is_finite": true,
+        "lo": "1.8181818181818e-2",
+        "mid": "1.8181818181818e-2",
+        "rad": "1.00000000000e-15"
+      },
+      "eps_rate_perturbation": "0.01",
+      "in_certified_regime_delta_eta_lt_1_minus_alpha": true,
+      "label": "moderate_recycling",
+      "observed_Dweighted_rel_err": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "1.8181818181819e-1",
+        "is_finite": true,
+        "lo": "1.8181818181818e-1",
+        "mid": "1.8181818181818e-1",
+        "rad": "1.00000000000e-14"
+      },
+      "observed_max_phat_rel_err": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "2.3150638379847e-3",
+        "is_finite": true,
+        "lo": "2.3150638379846e-3",
+        "mid": "2.3150638379846e-3",
+        "rad": "1.00000000000e-16"
+      }
+    },
+    "uncontrolled_alpha_099": {
+      "alpha": "0.99",
+      "bound_holds": false,
+      "certified_bound": null,
+      "delta_eta": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "1.0421052631579e-1",
+        "is_finite": true,
+        "lo": "1.0421052631578e-1",
+        "mid": "1.0421052631578e-1",
+        "rad": "1.00000000000e-14"
+      },
+      "eps_rate_perturbation": "0.05",
+      "in_certified_regime_delta_eta_lt_1_minus_alpha": false,
+      "label": "uncontrolled_near_critical",
+      "observed_Dweighted_rel_err": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "1.0421052631579e+1",
+        "is_finite": true,
+        "lo": "1.0421052631578e+1",
+        "mid": "1.0421052631578e+1",
+        "rad": "1.00000000000e-12"
+      },
+      "observed_max_phat_rel_err": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "1.0910325641057e-3",
+        "is_finite": true,
+        "lo": "1.0910325641056e-3",
+        "mid": "1.0910325641056e-3",
+        "rad": "1.00000000000e-16"
+      }
+    }
+  },
+  "literature_comparison_matrix": [
+    {
+      "boltzmann_brains": "Not applicable (static counting)",
+      "controlled_error": "Asymptotic K<<L flux-continuum approximation; diverges exponentially from dynamical measures",
+      "dynamics": "None (critical-point counting, index density det(-R-omega))",
+      "framework": "Vacuum-counting ensemble (Douglas; Ashok-Douglas; Denef-Douglas)",
+      "initial_condition_dep": "No (prior weight = 1 per isolated vacuum)",
+      "refs": "arXiv:hep-th/0303194v4; hep-th/0307049v3; hep-th/0404116v2",
+      "state_proposal": "Statistical ensemble of EFTs / quantized fluxes (no cosmological wave function)",
+      "terminals": "Included on equal footing"
+    },
+    {
+      "boltzmann_brains": "Not analyzed in original paper",
+      "controlled_error": "Shell-volume spacing formula exact in continuum limit; no full transition measure",
+      "dynamics": "Sequential Brown-Teitelboim membrane nucleation (mainly downward)",
+      "framework": "Bousso-Polchinski 4-form discretuum",
+      "initial_condition_dep": "Yes (qualitative basin reachability)",
+      "refs": "arXiv:hep-th/0004134v3",
+      "state_proposal": "Unspecified initial positive-Lambda state",
+      "terminals": "Yes (Lambda <= 0 traps evolution)"
+    },
+    {
+      "boltzmann_brains": "Not solved by birth amplitude alone",
+      "controlled_error": "Exact 1D Airy asymptotics O(1/S_dS); inhomogeneous extension breaks homogeneity",
+      "dynamics": "1D homogeneous WDW equation (Airy exact for p=-1)",
+      "framework": "Hartle-Hawking no-boundary / Vilenkin-Linde tunneling (minisuperspace)",
+      "initial_condition_dep": "Defines the birth weight J_i directly",
+      "refs": "arXiv:2205.09772v4 Sect. 3 & 4.2 (citing HH 1983, Linde 1983, Vilenkin 1984)",
+      "state_proposal": "Compact Euclidean saddle (e^{+S_dS}) vs outgoing wave at a=0 (e^{-S_dS})",
+      "terminals": "Not built into single-vacuum minisuperspace"
+    },
+    {
+      "boltzmann_brains": "Requires Gamma_D^tot > Gamma_i^BB (dominant vacuum fast enough)",
+      "controlled_error": "Staggers exponentially near Lambda=0; sensitive to dominant-vacuum rate",
+      "dynamics": "Comoving rate eq. df/dt = M f; dominant eigensolution R s = -q s",
+      "framework": "GSVW pocket-based measure",
+      "initial_condition_dep": "No (irreducible recyclable subgraph)",
+      "refs": "arXiv:hep-th/0509184; SPV hep-th/0601162v2",
+      "state_proposal": "None needed (attractor eigenvector of R)",
+      "terminals": "Required for finite late-time sink; p_j propto sum H_alpha^q kappa_{j alpha} s_alpha"
+    },
+    {
+      "boltzmann_brains": "Free iff Gamma_i^tot > Gamma_i^BB for accessible vacua",
+      "controlled_error": "Exact matrix duality proved here; controlled when terminal branching 1-alpha bounded away from 0",
+      "dynamics": "Absorbing Markov chain (I - eta) P = eta P^(0)",
+      "framework": "Bousso holographic / causal-patch measure",
+      "initial_condition_dep": "Yes (linear in P^(0); approaches GSVW if dominated by single ancestor)",
+      "refs": "arXiv:hep-th/0605263",
+      "state_proposal": "Initial distribution P^(0) over starting vacua",
+      "terminals": "Required (absorbing sinks; exact algebraic dual of LWDW via M=(I-eta)D)"
+    },
+    {
+      "boltzmann_brains": "Free iff Gamma_D^tot > Gamma_i^BB for all i (0808.3778)",
+      "controlled_error": "Free of youngness paradox; suffers exponentially strong Lambda preference (~Lambda^{-1})",
+      "dynamics": "Scale-factor geodesic weighting (beta=0); dual to causal diamond in expanding patches",
+      "framework": "Scale-factor cutoff measure",
+      "initial_condition_dep": "No (dominant-vacuum attractor)",
+      "refs": "arXiv:0808.3770; arXiv:0808.3778",
+      "state_proposal": "Late-time attractor (independent of initial state for irreducible landscape)",
+      "terminals": "Required for BB safety"
+    },
+    {
+      "boltzmann_brains": "Avoided when terminal decays exceed BB nucleation rates",
+      "controlled_error": "Kappa-free componentwise J-bound; weighted Gamma-bound controlled iff delta_eta < 1-alpha; full H,chi remain open",
+      "dynamics": "Stationary current balance M p = J on direct-sum static-patch Hilbert space",
+      "framework": "Local Wheeler-DeWitt measure (HH / LV)",
+      "initial_condition_dep": "Yes (explicitly linear in J; overturned only by exponential Gamma_T hierarchy)",
+      "refs": "arXiv:2205.09772v4",
+      "state_proposal": "Inhomogeneous WDW H Psi = chi with HH (e^{+S_i}) or LV (e^{-S_i}) source",
+      "terminals": "Logically required (pure-dS no-go for nonzero source flux)"
+    },
+    {
+      "boltzmann_brains": "Addressed through selection conditioning & vacuum metastability",
+      "controlled_error": "Conceptual framework; shares terminal-decay rate dependence with Local WDW",
+      "dynamics": "Stochastic accessibility on multiverse landscape (criticality hypothesis)",
+      "framework": "Bayesian accessibility framework",
+      "initial_condition_dep": "Yes (explicit Bayesian prior)",
+      "refs": "arXiv:2205.11524v2 (Khoury & Wong)",
+      "state_proposal": "Explicit first-person prior specification",
+      "terminals": "Handled via absorbing regions"
+    }
+  ],
+  "rare_upward_edge_truncation_Model_A": {
+    "all_passed": true,
+    "max_upward_rate_fraction": {
+      "arb_dps": 80,
+      "enclosure_ok": true,
+      "hi": "9.7398628409034e-11",
+      "is_finite": true,
+      "lo": "9.7398628409033e-11",
+      "mid": "9.7398628409034e-11",
+      "rad": "1.00000000000e-24"
+    },
+    "results": {
+      "LWDW_HH": {
+        "bound_holds": true,
+        "certified_flux_var_bound": {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "7.7918918229592e-10",
+          "is_finite": true,
+          "lo": "7.7918918229591e-10",
+          "mid": "7.7918918229592e-10",
+          "rad": "1.00000000000e-23"
+        },
+        "eta_diff_l1": {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "1.9479725681807e-10",
+          "is_finite": true,
+          "lo": "1.9479725681806e-10",
+          "mid": "1.9479725681806e-10",
+          "rad": "1.00000000000e-23"
+        },
+        "exact_identity_rel_err": {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "1.07000000000e-1095",
+          "is_finite": true,
+          "lo": "-1.07000000000e-1095",
+          "mid": "0",
+          "rad": "1.07000000000e-1095"
+        },
+        "flux_var_diff_l1": {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "6.2297862085707e-323",
+          "is_finite": true,
+          "lo": "6.2297862085706e-323",
+          "mid": "6.2297862085706e-323",
+          "rad": "1.00000000000e-336"
+        },
+        "max_expected_visits_C_full": {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "4.000000795820480e+0",
+          "is_finite": true,
+          "lo": "4.000000795820479e+0",
+          "mid": "4.000000795820480e+0",
+          "rad": "1.00000000000e-15"
+        },
+        "max_phat_rel_err_up_trunc": {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "9.9999999999998e-1",
+          "is_finite": true,
+          "lo": "9.9999999999997e-1",
+          "mid": "9.9999999999998e-1",
+          "rad": "1.00000000000e-14"
+        },
+        "passed": true
+      },
+      "LWDW_LV": {
+        "bound_holds": true,
+        "certified_flux_var_bound": {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "3.1167573492777e-9",
+          "is_finite": true,
+          "lo": "3.1167573492776e-9",
+          "mid": "3.1167573492776e-9",
+          "rad": "1.00000000000e-22"
+        },
+        "eta_diff_l1": {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "1.9479725681807e-10",
+          "is_finite": true,
+          "lo": "1.9479725681806e-10",
+          "mid": "1.9479725681806e-10",
+          "rad": "1.00000000000e-23"
+        },
+        "exact_identity_rel_err": {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "1.68000000000e-1095",
+          "is_finite": true,
+          "lo": "-1.68000000000e-1095",
+          "mid": "0",
+          "rad": "1.68000000000e-1095"
+        },
+        "flux_var_diff_l1": {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "5.1484489583197e-13",
+          "is_finite": true,
+          "lo": "5.1484489583196e-13",
+          "mid": "5.1484489583196e-13",
+          "rad": "1.00000000000e-26"
+        },
+        "max_expected_visits_C_full": {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "4.000000795820480e+0",
+          "is_finite": true,
+          "lo": "4.000000795820479e+0",
+          "mid": "4.000000795820480e+0",
+          "rad": "1.00000000000e-15"
+        },
+        "max_phat_rel_err_up_trunc": {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "9.7719291858537e-11",
+          "is_finite": true,
+          "lo": "9.7719291858536e-11",
+          "mid": "9.7719291858536e-11",
+          "rad": "1.00000000000e-24"
+        },
+        "passed": true
+      }
+    }
+  },
+  "source_perturbation_bounds_Model_A": {
+    "LWDW_HH": {
+      "bound_holds_componentwise": true,
+      "delta": "0.05",
+      "exact_bound_delta": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "5.0000000000001e-2",
+        "is_finite": true,
+        "lo": "4.9999999999999e-2",
+        "mid": "5.0000000000000e-2",
+        "rad": "1.00000000000e-15"
+      },
+      "observed_max_componentwise_rel_err": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "5.0000000000001e-2",
+        "is_finite": true,
+        "lo": "4.9999999999999e-2",
+        "mid": "5.0000000000000e-2",
+        "rad": "1.00000000000e-15"
+      }
+    },
+    "LWDW_LV": {
+      "bound_holds_componentwise": true,
+      "delta": "0.05",
+      "exact_bound_delta": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "5.0000000000001e-2",
+        "is_finite": true,
+        "lo": "4.9999999999999e-2",
+        "mid": "5.0000000000000e-2",
+        "rad": "1.00000000000e-15"
+      },
+      "observed_max_componentwise_rel_err": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "5.0000000000001e-2",
+        "is_finite": true,
+        "lo": "4.9999999999999e-2",
+        "mid": "5.0000000000000e-2",
+        "rad": "1.00000000000e-15"
+      }
+    }
+  },
+  "theorem": "Theorem 5: Controlled M-Matrix Perturbation Bounds, Rare-Edge Truncation, and Literature Comparison Matrix"
+}

@@ -1,0 +1,118 @@
+{
+  "all_passed": true,
+  "check_count": 14,
+  "checks": [
+    {
+      "claim": "sum_{n,m} J_{mn} = 0 on finite H; pure-dS source without terminal sinks impossible",
+      "id": "S01_2205_09772v4_nogo",
+      "passed": true,
+      "source": "arXiv:2205.09772v4 Sect. 4.2"
+    },
+    {
+      "claim": "Exact 2-dS inverse, global flux conservation, and terminal-hierarchy crossover",
+      "id": "S02_2205_09772v4_eq83_86",
+      "passed": true,
+      "source": "arXiv:2205.09772v4 Sect. 5.1 Eqs. (83)-(86)"
+    },
+    {
+      "claim": "Bound B <= S_t verified (noting TeX line-184 T_max and line-195 delta prose slips)",
+      "id": "S03_2205_09772v4_sect2_2_bound",
+      "passed": true,
+      "source": "arXiv:2205.09772v4 Sect. 2.2 Eqs. (7)-(10)"
+    },
+    {
+      "claim": "Exact M = (I - eta) D duality linking LWDW and Causal Patch (N=2,3 symbolic + Models A,B)",
+      "id": "S04_bousso_0605263_duality",
+      "passed": true,
+      "source": "arXiv:hep-th/0605263 Eq. (2) vs 2205.09772v4 Eq. (82)"
+    },
+    {
+      "claim": "Exact p=-1 Airy reduction, I_{S^4}=-24pi^2/Lambda, HH (+S) vs Vilenkin (-S) sign reversal",
+      "id": "S05_minisuperspace_airy_HH_LV",
+      "passed": true,
+      "source": "arXiv:2205.09772v4 Sect. 3.1 Eqs. (29)-(30) & Eq. (80)"
+    },
+    {
+      "claim": "Parke thin-wall == SPV B_flat * r(x,y), exact detailed balance, Eq. (43) large-Lambda match, BPS non-quenching (x<=3/4)",
+      "id": "S06_spv_0601162_cdl_r_and_db",
+      "passed": true,
+      "source": "arXiv:hep-th/0601162v2 Eqs. (28)-(37), (41)-(43)"
+    },
+    {
+      "claim": "Exact BP shell density (2(|lb|+Lambda))^{(J-2)/2} flat near Lambda=0; J=100 benchmark",
+      "id": "S07_bp_0004134_shell_density",
+      "passed": true,
+      "source": "arXiv:hep-th/0004134v3 Eqs. (2.23)-(2.26)"
+    },
+    {
+      "claim": "Ashok-Douglas K=200,Lmax=500 prefactor and Denef-Douglas mirror quintic vol(M)=pi/5 evaluated",
+      "id": "S08_ad_0307049_dd_0404116_index",
+      "passed": true,
+      "source": "arXiv:hep-th/0307049v3 Eq. (1.5); hep-th/0404116v2 Eq. (3.94)"
+    },
+    {
+      "claim": "GSVW staggering > 1 decade on closest-Lambda pair in both Model A and Model B",
+      "id": "S09_spv_staggering_model_A_B",
+      "passed": true,
+      "source": "arXiv:hep-th/0601162v2 Sect. IV-V"
+    },
+    {
+      "claim": "Dominant right eigenvector Rs=-qs verified to <1e-60 in Arb on Models A & B",
+      "id": "S10_gsvw_0509184_dominant_eig",
+      "passed": true,
+      "source": "arXiv:hep-th/0509184 Eq. (38)-(47)"
+    },
+    {
+      "claim": "Model A (J=2) all 6 dynamical measures agree between 1100-dps Arb and ISO C++17 log-space solver",
+      "id": "S11_py_arb_vs_cpp17_model_A",
+      "max_rel_diff": 6.745261157909257e-16,
+      "passed": true,
+      "source": "Independent cross-language verification"
+    },
+    {
+      "claim": "Model B (J=3) all 6 dynamical measures agree between 1700-dps Arb and ISO C++17 log-space solver",
+      "id": "S12_py_arb_vs_cpp17_model_B",
+      "max_rel_diff": 7.376162077168766e-16,
+      "passed": true,
+      "source": "Independent cross-language verification"
+    },
+    {
+      "claim": "All vacua in Models A & B satisfy B_down < S_dS and max B_down << S_BB = 10^40",
+      "id": "S13_bb_window_0808_3778_0808_3770",
+      "passed": true,
+      "source": "arXiv:0808.3770; arXiv:0808.3778; arXiv:hep-th/0610132v2"
+    },
+    {
+      "claim": "Entry weight O_i = p_i Gamma_i^tot identity verified on Models A & B and cancels Gamma_T in TD limit",
+      "id": "S14_2205_09772v4_eq88_entry_cancel",
+      "passed": true,
+      "source": "arXiv:2205.09772v4 Eq. (88)"
+    }
+  ],
+  "manual_reading_only": [
+    {
+      "note": "Douglas 2003 conceptual definition of effective-theory ensemble (card source)",
+      "ref": "arXiv:hep-th/0303194v4"
+    },
+    {
+      "note": "Freivogel 2011 review of measure equivalences and observational tests",
+      "ref": "arXiv:1105.0244v2"
+    },
+    {
+      "note": "Khoury & Wong 2023 Bayesian accessibility framework comparison",
+      "ref": "arXiv:2205.11524v2"
+    },
+    {
+      "note": "Hebecker 2020 landscape/naturalness background review",
+      "ref": "arXiv:2008.10625"
+    },
+    {
+      "note": "Card background encyclopedia entry (non-authoritative)",
+      "ref": "https://en.wikipedia.org/wiki/String_theory_landscape"
+    }
+  ],
+  "manual_reading_only_count": 5,
+  "py_cpp_max_rel_diff_Model_A": 6.745261157909257e-16,
+  "py_cpp_max_rel_diff_Model_B": 7.376162077168766e-16,
+  "schema": "pc-source-audit/1"
+}

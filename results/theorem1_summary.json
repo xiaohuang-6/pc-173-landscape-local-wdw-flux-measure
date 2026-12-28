@@ -1,0 +1,320 @@
+{
+  "all_passed": true,
+  "four_ds_m_matrix_benchmark": {
+    "GSVW_scale_factor": {
+      "dom_decay_rate_kappa_D": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "4.8377301649800466921e-7",
+        "is_finite": true,
+        "lo": "4.8377301649800466920e-7",
+        "mid": "4.8377301649800466920e-7",
+        "rad": "1.00000000000e-26"
+      },
+      "dominant_vacuum_index": 3,
+      "eig_residual_l1_over_q": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "6.33370276250e-154",
+        "is_finite": true,
+        "lo": "6.33370276249e-154",
+        "mid": "6.33370276250e-154",
+        "rad": "1.00000000000e-165"
+      },
+      "passed": true,
+      "q_eigenvalue": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "4.8377301649799237414e-7",
+        "is_finite": true,
+        "lo": "4.8377301649799237413e-7",
+        "mid": "4.8377301649799237414e-7",
+        "rad": "1.00000000000e-26"
+      },
+      "q_rel_diff_from_kappa_D": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "2.54149396686e-14",
+        "is_finite": true,
+        "lo": "2.54149396685e-14",
+        "mid": "2.54149396686e-14",
+        "rad": "1.00000000000e-25"
+      },
+      "s_norm": [
+        {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "9.0462348788857047820e-39",
+          "is_finite": true,
+          "lo": "9.0462348788857047819e-39",
+          "mid": "9.0462348788857047820e-39",
+          "rad": "1.00000000000e-58"
+        },
+        {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "2.1966889357440196912e-30",
+          "is_finite": true,
+          "lo": "2.1966889357440196911e-30",
+          "mid": "2.1966889357440196912e-30",
+          "rad": "1.00000000000e-49"
+        },
+        {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "9.5306023757112065689e-18",
+          "is_finite": true,
+          "lo": "9.5306023757112065688e-18",
+          "mid": "9.5306023757112065688e-18",
+          "rad": "1.00000000000e-37"
+        },
+        {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "9.9999999999999999047e-1",
+          "is_finite": true,
+          "lo": "9.9999999999999999046e-1",
+          "mid": "9.9999999999999999046e-1",
+          "rad": "1.00000000000e-20"
+        }
+      ]
+    },
+    "LWDW_HH": {
+      "all_positive": true,
+      "cp_duality_rel_err": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "1.08000000000e-79",
+        "is_finite": true,
+        "lo": "-1.08000000000e-79",
+        "mid": "0",
+        "rad": "1.08000000000e-79"
+      },
+      "flux_rel_err": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "1.92000000000e-80",
+        "is_finite": true,
+        "lo": "-1.92000000000e-80",
+        "mid": "0",
+        "rad": "1.92000000000e-80"
+      },
+      "p_norm": [
+        {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "5.6473261855645533148e-40",
+          "is_finite": true,
+          "lo": "5.6473261855645533147e-40",
+          "mid": "5.6473261855645533148e-40",
+          "rad": "1.00000000000e-59"
+        },
+        {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "3.8111814543593378855e-31",
+          "is_finite": true,
+          "lo": "3.8111814543593378854e-31",
+          "mid": "3.8111814543593378854e-31",
+          "rad": "1.00000000000e-50"
+        },
+        {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "4.2349458282399790253e-18",
+          "is_finite": true,
+          "lo": "4.2349458282399790252e-18",
+          "mid": "4.2349458282399790252e-18",
+          "rad": "1.00000000000e-37"
+        },
+        {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "9.9999999999999999577e-1",
+          "is_finite": true,
+          "lo": "9.9999999999999999576e-1",
+          "mid": "9.9999999999999999576e-1",
+          "rad": "1.00000000000e-20"
+        }
+      ],
+      "passed": true
+    },
+    "LWDW_LV": {
+      "all_positive": true,
+      "cp_duality_rel_err": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "8.64000000000e-80",
+        "is_finite": true,
+        "lo": "-8.64000000000e-80",
+        "mid": "0",
+        "rad": "8.64000000000e-80"
+      },
+      "flux_rel_err": {
+        "arb_dps": 80,
+        "enclosure_ok": true,
+        "hi": "4.28000000000e-80",
+        "is_finite": true,
+        "lo": "-4.28000000000e-80",
+        "mid": "0",
+        "rad": "4.28000000000e-80"
+      },
+      "p_norm": [
+        {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "5.1089942702689078551e-5",
+          "is_finite": true,
+          "lo": "5.1089942702689078550e-5",
+          "mid": "5.1089942702689078550e-5",
+          "rad": "1.00000000000e-24"
+        },
+        {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "9.8061310268924043355e-5",
+          "is_finite": true,
+          "lo": "9.8061310268924043354e-5",
+          "mid": "9.8061310268924043354e-5",
+          "rad": "1.00000000000e-24"
+        },
+        {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "1.6628722255318703352e-4",
+          "is_finite": true,
+          "lo": "1.6628722255318703351e-4",
+          "mid": "1.6628722255318703352e-4",
+          "rad": "1.00000000000e-23"
+        },
+        {
+          "arb_dps": 80,
+          "enclosure_ok": true,
+          "hi": "9.9968456152447519985e-1",
+          "is_finite": true,
+          "lo": "9.9968456152447519984e-1",
+          "mid": "9.9968456152447519984e-1",
+          "rad": "1.00000000000e-20"
+        }
+      ],
+      "passed": true
+    },
+    "all_Minv_entries_strictly_positive": true,
+    "all_passed": true,
+    "analytic": true,
+    "det_M": {
+      "arb_dps": 80,
+      "enclosure_ok": true,
+      "hi": "1.113429101302863e-17",
+      "is_finite": true,
+      "lo": "1.113429101302862e-17",
+      "mid": "1.113429101302862e-17",
+      "rad": "1.00000000000e-32"
+    },
+    "gershgorin_min_Re_lambda": {
+      "arb_dps": 80,
+      "enclosure_ok": true,
+      "hi": "5.000000000000001e-8",
+      "is_finite": true,
+      "lo": "4.999999999999999e-8",
+      "mid": "5.000000000000000e-8",
+      "rad": "1.00000000000e-23"
+    },
+    "max_column_sum_alpha": {
+      "arb_dps": 80,
+      "enclosure_ok": true,
+      "hi": "9.966777408637879e-1",
+      "is_finite": true,
+      "lo": "9.966777408637878e-1",
+      "mid": "9.966777408637878e-1",
+      "rad": "1.00000000000e-16"
+    },
+    "n_ds": 4,
+    "neumann_K80_Dweighted_L1_bound": {
+      "arb_dps": 80,
+      "enclosure_ok": true,
+      "hi": "2.29880421510e+2",
+      "is_finite": true,
+      "lo": "2.29880421509e+2",
+      "mid": "2.29880421510e+2",
+      "rad": "1.00000000000e-9"
+    },
+    "neumann_K80_Dweighted_L1_err": {
+      "arb_dps": 80,
+      "enclosure_ok": true,
+      "hi": "5.96000000000e-79",
+      "is_finite": true,
+      "lo": "-5.96000000000e-79",
+      "mid": "0",
+      "rad": "5.96000000000e-79"
+    },
+    "neumann_bound_holds": true,
+    "strict_column_diagonal_dominance": true
+  },
+  "pure_ds_nogo_and_errata": {
+    "all_passed": true,
+    "finite_N_checks": {
+      "N=2": {
+        "analytic": true,
+        "antisymmetry_residual_zero": true,
+        "source_divergence_identity_zero": true,
+        "total_divergence_zero": true
+      },
+      "N=3": {
+        "analytic": true,
+        "antisymmetry_residual_zero": true,
+        "source_divergence_identity_zero": true,
+        "total_divergence_zero": true
+      },
+      "N=4": {
+        "analytic": true,
+        "antisymmetry_residual_zero": true,
+        "source_divergence_identity_zero": true,
+        "total_divergence_zero": true
+      },
+      "N=5": {
+        "analytic": true,
+        "antisymmetry_residual_zero": true,
+        "source_divergence_identity_zero": true,
+        "total_divergence_zero": true
+      }
+    },
+    "paper_2205_09772v4_sect2_2_consistency": {
+      "analytic": true,
+      "correct_Tmax": "rho_t (Heisenberg time, gives Eq. (8): rho_t * delta >= 1)",
+      "eq7_delta_sq": "exp(-B) / rho_t",
+      "prose_slip_above_eq10": "delta ~ exp(-B) (TeX line 195; Eq. (7) gives delta ~ exp(-B/2) * rho_t^(-1/2))",
+      "prose_slip_above_eq8": "1/rho_t (TeX line 184; would give delta >= 1, not rho_t * delta >= 1)",
+      "resulting_bound_exact": "Eq. (10): exp(S_t - B) >= 1 <=> B <= S_t"
+    }
+  },
+  "theorem": "Theorem 1: Inhomogeneous Local WDW Rate Equation, Terminal Necessity, M-Matrix Positivity, and LWDW-CP Duality",
+  "two_ds_closed_form_and_duality": {
+    "all_passed": true,
+    "analytic": true,
+    "det_M_2x2": "g12*g2T + g1T*g21 + g1T*g2T",
+    "det_positive_for_all_positive_rates": true,
+    "exact_inverse_verified": true,
+    "global_flux_conservation_verified": true,
+    "lwdw_causal_patch_duality": {
+      "N=2": {
+        "analytic": true,
+        "bousso_eq2_satisfied_by_Bp": true,
+        "entry_weight_O_eq_D_times_p": true,
+        "factorization_M_eq_I_minus_eta_times_D": true,
+        "global_terminal_flux_conservation": true
+      },
+      "N=3": {
+        "analytic": true,
+        "bousso_eq2_satisfied_by_Bp": true,
+        "entry_weight_O_eq_D_times_p": true,
+        "factorization_M_eq_I_minus_eta_times_D": true,
+        "global_terminal_flux_conservation": true
+      }
+    },
+    "pure_ds_detailed_balance_kernel_verified": true,
+    "source_rescale_invariance_verified": true,
+    "terminal_dominated_entry_rate_cancels_gamma_T": true,
+    "zero_terminal_rate_limit_recovers_boltzmann_exp_S": true
+  }
+}
