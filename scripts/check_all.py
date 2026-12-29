@@ -1,4 +1,4 @@
-"""Orchestrator, 28-test mathematical/adversarial/manifest-tamper suite, and
+"""Orchestrator, 29-test mathematical/adversarial/manifest-tamper suite, and
 pc-manifest/1 writer/verifier for PC-173.
 
 Refuses python3 -O / PYTHONOPTIMIZE!=0 with exit code 2.
@@ -256,6 +256,7 @@ def run_tests(skip_manifest: bool) -> bool:
         ("T13_model_A_Z2J_unfolded_folded_lumpability", bool(t3["Model_A_J2"]["lumpability_check"]["passed"])),
         ("T14_model_B_J3_all_measures_pass", bool(t3["Model_B_J3"]["passed"])),
         ("T15_phase_crossover_overturns_HH_and_LV", bool(t3["phase_crossover_sweep"]["passed"])),
+        ("T15b_cutoff_dependence_sweep_A_and_B", bool(t3["cutoff_dependence_sweep"]["all_passed"])),
         ("T16_bp_shell_and_AD_DD_counting", bool(t4["counting_formulas"]["all_passed"])),
         ("T17_staggering_model_A_and_B", bool(t4["staggering_and_dynamics"]["models"]["Model_A_J2"]["passed"] and t4["staggering_and_dynamics"]["models"]["Model_B_J3"]["passed"])),
         ("T18_entry_weight_gamma_T_cancellation", bool(t1["two_ds_closed_form_and_duality"]["terminal_dominated_entry_rate_cancels_gamma_T"])),

@@ -45,6 +45,21 @@ MODELS: dict[str, dict[str, Any]] = {
     },
 }
 
+CUTOFF_SWEEP_SPECS: dict[str, dict[str, Any]] = {
+    "Model_A_J2": {
+        "q": ["0.55", "0.70"],
+        "Lambda_bare": "-0.65",
+        "N_max_values": [2, 3, 4, 5, 6],
+        "solve_dps": 1100,
+    },
+    "Model_B_J3": {
+        "q": ["0.55", "0.68", "0.83"],
+        "Lambda_bare": "-0.95",
+        "N_max_values": [2, 3, 4, 5],
+        "solve_dps": 1100,
+    },
+}
+
 
 def _degeneracy(n: tuple[int, ...]) -> int:
     return 1 << sum(1 for v in n if v > 0)
@@ -583,17 +598,177 @@ def _crossover_phase_sweep() -> dict[str, Any]:
     }
 
 
+def _cutoff_dependence_sweep() -> dict[str, Any]:
+    """Quantify dependence of all vacuum-counting comparison metrics (TV, D_KL,
+    N_eff/N_vac, dynamic range, 99%-mass fraction, Spearman rho_S) on the lattice
+    cutoff |n_a| <= N_max for BOTH Model A (N_max=2..6) and Model B (N_max=2..5).
+
+    Also checks the exact asymptotic law TV -> 1 - D_top / N_dS when a measure
+    concentrates onto a single Z_2^J orbit of multiplicity D_top, tracks whether
+    each cutoff stays semiclassical (min B_down > 1), and measures the stability
+    of relative weights restricted to the fixed N_max=2 core dS orbits.
+    """
+    sweep_measures = (
+        "DB",
+        "LWDW_HH",
+        "LWDW_LV",
+        "GSVW_bubbles",
+        "SFM_volume",
+        "CP_entry_HH",
+        "CP_entry_LV",
+        "LWDW_entry_O_HH",
+        "LWDW_entry_O_LV",
+    )
+    core_check_measures = ("LWDW_HH", "LWDW_LV", "GSVW_bubbles", "SFM_volume")
+    out_models: dict[str, Any] = {}
+    all_ok = True
+
+    for mname, spec in CUTOFF_SWEEP_SPECS.items():
+        old_dps = flint.ctx.dps
+        flint.ctx.dps = int(spec["solve_dps"])
+        try:
+            rows: list[dict[str, Any]] = []
+            core_sites: list[tuple[int, ...]] | None = None
+            core_ref: dict[str, list[flint.arb]] = {}
+            model_ok = True
+
+            for n_max in spec["N_max_values"]:
+                gf = _build_bp_graph(spec["q"], spec["Lambda_bare"], n_max, folded=True)
+                nd = len(gf["ds_sites"])
+                n_unf = gf["unfolded_ds_count"]
+                p_count = [flint.arb(d) / flint.arb(n_unf) for d in gf["deg"]]
+                S_max = max(gf["S_ds"], key=lambda a: float(a.mid()))
+                db_raw = [(s - S_max).exp() * flint.arb(d) for s, d in zip(gf["S_ds"], gf["deg"])]
+                db_sum = sum(db_raw, flint.arb(0))
+                p_db = [v / db_sum for v in db_raw]
+
+                hh = _solve_lwdw(gf, +1)
+                lv = _solve_lwdw(gf, -1)
+                gsvw = _solve_gsvw(gf)
+
+                measures = {
+                    "DB": p_db,
+                    "LWDW_HH": hh["p_hat"],
+                    "LWDW_LV": lv["p_hat"],
+                    "GSVW_bubbles": gsvw["p_gsvw_hat"],
+                    "SFM_volume": gsvw["s_sfm_hat"],
+                    "CP_entry_HH": hh["cp_hat"],
+                    "CP_entry_LV": lv["cp_hat"],
+                    "LWDW_entry_O_HH": hh["O_hat"],
+                    "LWDW_entry_O_LV": lv["O_hat"],
+                }
+
+                # Track relative weights on the fixed N_max=2 core dS orbits
+                orb_idx_map = {n: i for i, n in enumerate(gf["ds_sites"])}
+                core_rel_diff: dict[str, Any] = {}
+                if core_sites is None:
+                    core_sites = list(gf["ds_sites"])
+                    for ck in core_check_measures:
+                        cv = [measures[ck][orb_idx_map[s]] for s in core_sites]
+                        cs = sum(cv, flint.arb(0))
+                        core_ref[ck] = [v / cs for v in cv]
+                        core_rel_diff[ck] = arb_enclosure(flint.arb(0), 80, 12)
+                else:
+                    for ck in core_check_measures:
+                        cv = [measures[ck][orb_idx_map[s]] for s in core_sites]
+                        cs = sum(cv, flint.arb(0))
+                        cn = [v / cs for v in cv]
+                        mx_d = flint.arb(0)
+                        for a_v, b_v in zip(cn, core_ref[ck]):
+                            mx_d = mx_d.max(abs(a_v - b_v) / b_v)
+                        core_rel_diff[ck] = arb_enclosure(mx_d, 80, 14)
+
+                metrics_out: dict[str, Any] = {}
+                for mk in sweep_measures:
+                    mv = measures[mk]
+                    met = _metrics_vs_count(mv, p_count, gf["L_ds"], gf["deg"])
+                    top_i = int(met["top_orbit_idx"])
+                    top_deg = int(gf["deg"][top_i])
+                    asymp_tv = flint.arb(1) - flint.arb(top_deg) / flint.arb(n_unf)
+                    tv_val = flint.arb("0.5") * sum((abs(pi - ci) for pi, ci in zip(mv, p_count)), flint.arb(0))
+                    met["top_orbit_flux"] = list(gf["ds_sites"][top_i])
+                    met["top_orbit_deg"] = top_deg
+                    met["one_minus_Dtop_over_NdS"] = arb_enclosure(asymp_tv, 80, 16)
+                    met["TV_minus_asymptotic_abs"] = arb_enclosure(abs(tv_val - asymp_tv), 80, 12)
+                    metrics_out[mk] = met
+
+                max_res = hh["solve_rel_res"].max(lv["solve_rel_res"])
+                max_res = max_res.max(hh["flux_rel_err"]).max(lv["flux_rel_err"])
+                max_res = max_res.max(hh["entry_duality_rel_err"]).max(lv["entry_duality_rel_err"])
+                row_ok = bool(
+                    gf["kklt_all"]
+                    and hh["all_positive"] and lv["all_positive"] and gsvw["all_positive"]
+                    and max_res < flint.arb("1e-60")
+                    and gsvw["eig_residual_l1_over_q"] < flint.arb("1e-60")
+                )
+                model_ok = model_ok and row_ok
+                rows.append({
+                    "N_max": n_max,
+                    "folded_total_sites": len(gf["all_sites"]),
+                    "unfolded_total_sites": (2 * n_max + 1) ** len(spec["q"]),
+                    "folded_ds_orbits": nd,
+                    "unfolded_ds_vacua": n_unf,
+                    "folded_terminal_orbits": len(gf["term_sites"]),
+                    "min_B_down": arb_enclosure(gf["min_B_down"], 80, 16),
+                    "max_B_down": arb_enclosure(gf["max_B_down"], 80, 16),
+                    "all_B_gt_1_semiclassical": bool(gf["min_B_down"] > flint.arb(1)),
+                    "all_B_lt_S_kklt": bool(gf["kklt_all"]),
+                    "GSVW_dom_flux": list(gf["ds_sites"][gsvw["dominant_idx"]]),
+                    "GSVW_q_log10": arb_enclosure(arb_log10(gsvw["q_eigenvalue"]), 80, 16),
+                    "GSVW_eig_residual_l1_over_q": arb_enclosure(gsvw["eig_residual_l1_over_q"], 80, 12),
+                    "LWDW_max_rel_res": arb_enclosure(max_res, 80, 12),
+                    "core_Nmax2_max_rel_shift_vs_ref": core_rel_diff,
+                    "metrics_vs_count": metrics_out,
+                    "passed": row_ok,
+                })
+
+            # Verify monotone growth of TV_vs_count for DB, LWDW_HH, LWDW_LV, GSVW_bubbles
+            mono_ok = True
+            for mk in ("DB", "LWDW_HH", "LWDW_LV", "GSVW_bubbles"):
+                tvs = [float(r["metrics_vs_count"][mk]["TV_vs_count"]["mid"]) for r in rows]
+                if not all(tvs[i] < tvs[i + 1] for i in range(len(tvs) - 1)):
+                    mono_ok = False
+            model_ok = model_ok and mono_ok
+            all_ok = all_ok and model_ok
+            out_models[mname] = {
+                "N_max_values": spec["N_max_values"],
+                "solve_dps": spec["solve_dps"],
+                "core_reference_N_max": spec["N_max_values"][0],
+                "core_ds_orbit_count": len(core_sites) if core_sites is not None else 0,
+                "tv_strictly_increasing_for_DB_HH_LV_GSVW": mono_ok,
+                "rows": rows,
+                "passed": model_ok,
+            }
+        finally:
+            flint.ctx.dps = old_dps
+
+    return {
+        "note": (
+            "TV_vs_count, KL_nats_vs_count, N_eff_over_N_vac, log10 dynamic range, "
+            "99%-mass fraction, and Spearman rho_S all depend explicitly on the chosen "
+            "lattice cutoff |n_a| <= N_max of the uniform counting ensemble and are NOT "
+            "cutoff-independent properties of the dynamics. For measures concentrated on "
+            "a single orbit of degeneracy D_top, TV -> 1 - D_top / N_dS -> 1, "
+            "D_KL ~ ln(N_dS) -> inf, and N_eff/N_vac ~ O(1)/N_dS -> 0 as N_max grows."
+        ),
+        "models": out_models,
+        "all_passed": all_ok,
+    }
+
+
 def main() -> None:
     enforce_assertions_active()
     mod_a = _analyze_model("Model_A_J2", MODELS["Model_A_J2"], verify_unfolded=True)
     mod_b = _analyze_model("Model_B_J3", MODELS["Model_B_J3"], verify_unfolded=False)
     sweep = _crossover_phase_sweep()
-    all_passed = bool(mod_a["passed"] and mod_b["passed"] and sweep["passed"])
+    cutoff_sweep = _cutoff_dependence_sweep()
+    all_passed = bool(mod_a["passed"] and mod_b["passed"] and sweep["passed"] and cutoff_sweep["all_passed"])
     out = {
-        "theorem": "Theorem 3: Exact Bousso-Polchinski Multi-Flux Landscapes (J=2 and J=3) Across 7 Measures",
+        "theorem": "Theorem 3: Exact Bousso-Polchinski Multi-Flux Landscapes (J=2 and J=3) Across 7 Measures and Lattice-Cutoff Dependence",
         "Model_A_J2": mod_a,
         "Model_B_J3": mod_b,
         "phase_crossover_sweep": sweep,
+        "cutoff_dependence_sweep": cutoff_sweep,
         "all_passed": all_passed,
     }
     res_dir = SCRIPT_DIR.parent / "results"
