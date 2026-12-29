@@ -524,7 +524,7 @@ def _analyze_model(name: str, cfg: dict[str, Any], verify_unfolded: bool) -> dic
 
 
 def _crossover_phase_sweep() -> dict[str, Any]:
-    """Explicitly demonstrate the Hassfeld et al. (2205.09772v4 Sect. 5.1) crossover
+    """Explicitly demonstrate the Hassfeld et al. (2205.09772v4 Sect. 6.1) crossover
     in a 2-dS + 1-terminal system where terminal-decay hierarchy overturns the
     creation-amplitude hierarchy for both LV (J_i = e^{-S_i}) and HH (J_i = e^{+S_i})."""
     old_dps = flint.ctx.dps

@@ -1,18 +1,21 @@
 """Theorem 5: Controlled a posteriori error bounds for Local WDW probabilities
 p = M^{-1} J under source-state uncertainty, CDL prefactor/rate uncertainty,
-and rare-transition truncation — plus sharp contrast between controlled
-(terminal-buffered alpha < 1) and uncontrolled (alpha -> 1^-) regimes, and
-structured comparison of 8 landscape-measure frameworks.
+and rare-transition truncation — distinguishing the N-independent sufficient
+Neumann condition (delta_eta < 1 - alpha) from the alpha-independent
+fixed-network Matrix-Tree Theorem bound — plus a structured comparison of
+8 landscape-measure frameworks.
 """
 
 from __future__ import annotations
 
+import itertools
 import json
 import sys
 from pathlib import Path
 from typing import Any
 
 import flint
+import sympy as sp
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -81,64 +84,106 @@ def _check_source_positivity_bound(graph: dict[str, Any], sign: int, delta_str: 
 def _check_gamma_perturbation_bound(
     alpha_target: str, eps_str: str, label: str
 ) -> dict[str, Any]:
-    """Verify exact weighted M-matrix perturbation theorem on a 3-dS + 1-terminal system:
+    """Verify the N-independent sufficient weighted M-matrix perturbation bound
+    alongside the exact relative flux shift ||D'p'-Dp||_1 / ||Dp||_1, the norm
+    amplification factor ||Dp||_1 / ||J||_1 (= 1/(1-alpha) here), and the
+    alpha-independent fixed-network Matrix-Tree Theorem bounds on a 3-dS +
+    1-terminal asymmetric chain:
       Given (1-eps)*Gamma_{i->x} <= Gamma'_{i->x} <= (1+eps)*Gamma_{i->x} for every edge,
       let eta = B D^{-1}, alpha = ||eta||_1 = max_j (1 - Gamma_{j->T}/Gamma_j^tot) < 1.
       Then ||eta' - eta||_1 <= delta_eta := (2*eps/(1-eps))*alpha, and provided delta_eta < 1 - alpha:
         ||D' p' - D p||_1 / ||J||_1 <= delta_eta / ((1 - alpha) * (1 - alpha - delta_eta)).
-    Contrast a controlled terminal-buffered network (alpha = 0.5) against a near-critical
-    recycling-dominated network (alpha = 0.99)."""
+    Note: when alpha -> 1^-, ||Dp||_1 / ||J||_1 diverges as 1/(1-alpha), so only the
+    sufficient condition of the N-independent bound fails; the relative shift of Dp,
+    normalized p_hat, and every p_i remain bounded independently of alpha by the
+    Matrix-Tree Theorem on any fixed N-vacuum network."""
     old_dps = flint.ctx.dps
     flint.ctx.dps = 120
+    n = 3
     alpha = flint.arb(alpha_target)
     eps = flint.arb(eps_str)
     # Construct 3-dS chain with exact column sum alpha on all 3 columns:
     # 0 -> 1 (rate alpha), 1 -> 2 (rate alpha), 2 -> 0 (rate alpha); terminal rate (1 - alpha) on each!
-    # Wait: make rates asymmetric across scales (1, 1e-4, 1e-8) to prove scale-free validity!
+    # Asymmetric across scales (1, 1e-4, 1e-8) to demonstrate scale-free validity.
     scales = [flint.arb("1"), flint.arb("1e-4"), flint.arb("1e-8")]
-    G = [[flint.arb(0) for _ in range(3)] for _ in range(3)]
-    GT = [flint.arb(0) for _ in range(3)]
+    G = [[flint.arb(0) for _ in range(n)] for _ in range(n)]
+    GT = [flint.arb(0) for _ in range(n)]
     G[0][1] = alpha * scales[0]
     G[1][2] = alpha * scales[1]
     G[2][0] = alpha * scales[2]
-    for i in range(3):
+    for i in range(n):
         GT[i] = (flint.arb(1) - alpha) * scales[i]
     J = [flint.arb("10"), flint.arb("3"), flint.arb("1")]
 
     def solve_case(Gmat: list[list[flint.arb]], GTvec: list[flint.arb]) -> tuple[list[flint.arb], list[flint.arb]]:
-        Gtot = [sum((Gmat[i][j] for j in range(3) if j != i), flint.arb(0)) + GTvec[i] for i in range(3)]
-        M = flint.arb_mat(3, 3)
-        Jm = flint.arb_mat(3, 1)
-        for i in range(3):
+        Gtot = [sum((Gmat[i][j] for j in range(n) if j != i), flint.arb(0)) + GTvec[i] for i in range(n)]
+        M = flint.arb_mat(n, n)
+        Jm = flint.arb_mat(n, 1)
+        for i in range(n):
             Jm[i, 0] = J[i]
-            for j in range(3):
+            for j in range(n):
                 M[i, j] = Gtot[i] if i == j else -Gmat[j][i]
-        p = [M.solve(Jm)[i, 0] for i in range(3)]
+        p = [M.solve(Jm)[i, 0] for i in range(n)]
         return p, Gtot
 
     p0, D0 = solve_case(G, GT)
     J_l1 = _l1_norm(J)
-    # Worst-case corner perturbation: boost all inter-dS rates by (1+eps), shrink all terminal rates by (1-eps)!
-    Gp = [[G[i][j] * (flint.arb(1) + eps) for j in range(3)] for i in range(3)]
+    x0 = [D0[i] * p0[i] for i in range(n)]
+    Dp_l1 = _l1_norm(x0)
+    Dp_over_J = Dp_l1 / J_l1
+
+    # Corner perturbation maximizing ||eta' - eta||_1: boost inter-dS by (1+eps), shrink terminal by (1-eps)
+    Gp = [[G[i][j] * (flint.arb(1) + eps) for j in range(n)] for i in range(n)]
     GTp = [t * (flint.arb(1) - eps) for t in GT]
     pp, Dp = solve_case(Gp, GTp)
+    xp = [Dp[i] * pp[i] for i in range(n)]
 
-    lhs = sum((abs(Dp[i] * pp[i] - D0[i] * p0[i]) for i in range(3)), flint.arb(0)) / J_l1
+    diff_x_l1 = sum((abs(xp[i] - x0[i]) for i in range(n)), flint.arb(0))
+    lhs_over_J = diff_x_l1 / J_l1
+    lhs_rel_to_Dp = diff_x_l1 / Dp_l1
     delta_eta = (flint.arb(2) * eps / (flint.arb(1) - eps)) * alpha
-    # Check exact amplification factor condition delta_eta < 1 - alpha
     in_certified_regime = bool(delta_eta < (flint.arb(1) - alpha))
     bound = (
         delta_eta / ((flint.arb(1) - alpha) * (flint.arb(1) - alpha - delta_eta))
         if in_certified_regime
         else None
     )
-    # Also check componentwise relative shift in normalized p_hat
+    # Componentwise relative shifts in normalized p_hat, unnormalized p, and flux x = Dp
     p0_sum, pp_sum = sum(p0, flint.arb(0)), sum(pp, flint.arb(0))
-    max_norm_rel = max(
-        (abs((pp[i] / pp_sum) - (p0[i] / p0_sum)) / (p0[i] / p0_sum) for i in range(3)),
-        key=lambda a: float(a.mid()),
+    max_norm_rel = flint.arb(0)
+    p_ratio_min = pp[0] / p0[0]
+    p_ratio_max = pp[0] / p0[0]
+    phat_ratio_min = (pp[0] / pp_sum) / (p0[0] / p0_sum)
+    phat_ratio_max = phat_ratio_min
+    x_ratio_min = xp[0] / x0[0]
+    x_ratio_max = x_ratio_min
+    for i in range(n):
+        ph0, php = p0[i] / p0_sum, pp[i] / pp_sum
+        max_norm_rel = max_norm_rel.max(abs(php - ph0) / ph0)
+        pr = pp[i] / p0[i]
+        phr = php / ph0
+        xr = xp[i] / x0[i]
+        p_ratio_min = p_ratio_min.min(pr)
+        p_ratio_max = p_ratio_max.max(pr)
+        phat_ratio_min = phat_ratio_min.min(phr)
+        phat_ratio_max = phat_ratio_max.max(phr)
+        x_ratio_min = x_ratio_min.min(xr)
+        x_ratio_max = x_ratio_max.max(xr)
+
+    one_m = flint.arb(1) - eps
+    one_p = flint.arb(1) + eps
+    mt_p_lo = (one_m ** (n - 1)) / (one_p ** n)
+    mt_p_hi = (one_p ** (n - 1)) / (one_m ** n)
+    mt_phat_lo = (one_m / one_p) ** (n - 1)
+    mt_phat_hi = (one_p / one_m) ** (n - 1)
+    mt_x_lo = (one_m / one_p) ** n
+    mt_x_hi = (one_p / one_m) ** n
+    mt_ok = bool(
+        mt_p_lo <= p_ratio_min and p_ratio_max <= mt_p_hi
+        and mt_phat_lo <= phat_ratio_min and phat_ratio_max <= mt_phat_hi
+        and mt_x_lo <= x_ratio_min and x_ratio_max <= mt_x_hi
     )
-    bound_holds = (bound is not None) and bool(lhs <= bound)
+    sufficient_bound_holds = (bound is not None) and bool(lhs_over_J <= bound)
     flint.ctx.dps = old_dps
     return {
         "label": label,
@@ -146,10 +191,172 @@ def _check_gamma_perturbation_bound(
         "eps_rate_perturbation": eps_str,
         "delta_eta": arb_enclosure(delta_eta, 80, 14),
         "in_certified_regime_delta_eta_lt_1_minus_alpha": in_certified_regime,
-        "observed_Dweighted_rel_err": arb_enclosure(lhs, 80, 14),
-        "certified_bound": arb_enclosure(bound, 80, 14) if bound is not None else None,
+        "Dp_l1_over_J_l1": arb_enclosure(Dp_over_J, 80, 14),
+        "observed_Dweighted_diff_over_J_l1": arb_enclosure(lhs_over_J, 80, 14),
+        "observed_Dweighted_rel_to_Dp": arb_enclosure(lhs_rel_to_Dp, 80, 14),
+        "sufficient_bound_over_J_l1": arb_enclosure(bound, 80, 14) if bound is not None else None,
         "observed_max_phat_rel_err": arb_enclosure(max_norm_rel, 80, 14),
-        "bound_holds": bool(bound_holds),
+        "matrix_tree_p_ratio_range": [arb_enclosure(mt_p_lo, 80, 14), arb_enclosure(mt_p_hi, 80, 14)],
+        "observed_p_ratio_range": [arb_enclosure(p_ratio_min, 80, 14), arb_enclosure(p_ratio_max, 80, 14)],
+        "matrix_tree_phat_ratio_range": [arb_enclosure(mt_phat_lo, 80, 14), arb_enclosure(mt_phat_hi, 80, 14)],
+        "observed_phat_ratio_range": [arb_enclosure(phat_ratio_min, 80, 14), arb_enclosure(phat_ratio_max, 80, 14)],
+        "matrix_tree_x_ratio_range": [arb_enclosure(mt_x_lo, 80, 14), arb_enclosure(mt_x_hi, 80, 14)],
+        "observed_x_ratio_range": [arb_enclosure(x_ratio_min, 80, 14), arb_enclosure(x_ratio_max, 80, 14)],
+        "matrix_tree_bound_holds": mt_ok,
+        "sufficient_bound_holds": bool(sufficient_bound_holds),
+    }
+
+
+def _check_matrix_tree_theorem_bound() -> dict[str, Any]:
+    """Verify the alpha-independent fixed-network Matrix-Tree Theorem bound:
+    1. Symbolically in SymPy for general N=2 and N=3 directed graphs with terminal
+       sink T: det(M) is a sum of strictly positive monomials of homogeneous degree N
+       (spanning in-arborescences rooted at T; 3 for N=2, 16 for N=3), and every
+       entry of adj(M) is a sum of nonnegative monomials of homogeneous degree N-1
+       (spanning 2-component in-forests rooted at T and i with j in i's tree).
+       Hence for any fixed J_j >= 0 and (1-eps) <= Gamma'_e/Gamma_e <= (1+eps):
+         (1-eps)^{N-1}/(1+eps)^N <= p'_i/p_i <= (1+eps)^{N-1}/(1-eps)^N,
+         ((1-eps)/(1+eps))^{N-1} <= phat'_i/phat_i <= ((1+eps)/(1-eps))^{N-1},
+         ((1-eps)/(1+eps))^N     <= (D'_i p'_i)/(D_i p_i) <= ((1+eps)/(1-eps))^N,
+       completely independently of alpha (even as alpha -> 1^-).
+    2. Numerically in 120-dps Arb across all 2^6 = 64 extreme edge-rate corners
+       of the 3-dS asymmetric chain at alpha = 0.99, 0.9999, 0.999999 (eps = 0.05)."""
+    sym_checks: dict[str, Any] = {}
+    sym_all_ok = True
+    expected_trees = {2: 3, 3: 16}  # Cayley's formula (N+1)^{N-1} for K_{N+1}
+    for n in (2, 3):
+        G = [[sp.Integer(0) if i == j else sp.Symbol(f"g_{i}_{j}", positive=True)
+              for j in range(n)] for i in range(n)]
+        GT = [sp.Symbol(f"t_{i}", positive=True) for i in range(n)]
+        syms = [GT[i] for i in range(n)] + [G[i][j] for i in range(n) for j in range(n) if i != j]
+        Gtot = [sum(G[i][j] for j in range(n) if j != i) + GT[i] for i in range(n)]
+        M = sp.Matrix([[Gtot[i] if i == j else -G[j][i] for j in range(n)] for i in range(n)])
+        det_poly = sp.Poly(sp.expand(M.det()), *syms)
+        det_terms = det_poly.terms()
+        det_ok = (
+            len(det_terms) == expected_trees[n]
+            and all(coeff == 1 and sum(exps) == n for exps, coeff in det_terms)
+        )
+        adj = M.adjugate()
+        adj_ok = True
+        for i in range(n):
+            for j in range(n):
+                apoly = sp.Poly(sp.expand(adj[i, j]), *syms)
+                aterms = apoly.terms()
+                if not (aterms and all(coeff > 0 and sum(exps) == n - 1 for exps, coeff in aterms)):
+                    adj_ok = False
+        # Verify homogeneity under Gamma_e -> (1+eps)*Gamma_e and D_i * adj[i,j] degree N
+        d_adj_ok = True
+        for i in range(n):
+            for j in range(n):
+                xpoly = sp.Poly(sp.expand(Gtot[i] * adj[i, j]), *syms)
+                if not all(coeff > 0 and sum(exps) == n for exps, coeff in xpoly.terms()):
+                    d_adj_ok = False
+        ok_n = bool(det_ok and adj_ok and d_adj_ok)
+        sym_all_ok = sym_all_ok and ok_n
+        sym_checks[f"N={n}"] = {
+            "spanning_in_trees_count": len(det_terms),
+            "expected_cayley_count": expected_trees[n],
+            "det_all_coeff_plus1_deg_N": bool(det_ok),
+            "adj_all_pos_coeff_deg_N_minus_1": bool(adj_ok),
+            "D_times_adj_all_pos_coeff_deg_N": bool(d_adj_ok),
+            "analytic": ok_n,
+        }
+
+    # 64-corner adversarial stress test at alpha = 0.99, 0.9999, 0.999999 (eps = 0.05)
+    old_dps = flint.ctx.dps
+    flint.ctx.dps = 120
+    n = 3
+    eps = flint.arb("0.05")
+    one_m, one_p = flint.arb(1) - eps, flint.arb(1) + eps
+    mt_p_lo = (one_m ** (n - 1)) / (one_p ** n)
+    mt_p_hi = (one_p ** (n - 1)) / (one_m ** n)
+    mt_phat_lo = (one_m / one_p) ** (n - 1)
+    mt_phat_hi = (one_p / one_m) ** (n - 1)
+    mt_x_lo = (one_m / one_p) ** n
+    mt_x_hi = (one_p / one_m) ** n
+    scales = [flint.arb("1"), flint.arb("1e-4"), flint.arb("1e-8")]
+    J = [flint.arb("10"), flint.arb("3"), flint.arb("1")]
+
+    stress_results: dict[str, Any] = {}
+    stress_all_ok = True
+    for alpha_s in ("0.99", "0.9999", "0.999999"):
+        alpha = flint.arb(alpha_s)
+        edges0 = [
+            alpha * scales[0], alpha * scales[1], alpha * scales[2],
+            (flint.arb(1) - alpha) * scales[0],
+            (flint.arb(1) - alpha) * scales[1],
+            (flint.arb(1) - alpha) * scales[2],
+        ]
+
+        def solve_edges(ev: list[flint.arb]) -> tuple[list[flint.arb], list[flint.arb], list[flint.arb]]:
+            g01, g12, g20, t0, t1, t2 = ev
+            D = [g01 + t0, g12 + t1, g20 + t2]
+            M = flint.arb_mat(3, 3)
+            M[0, 0], M[0, 2] = D[0], -g20
+            M[1, 1], M[1, 0] = D[1], -g01
+            M[2, 2], M[2, 1] = D[2], -g12
+            Jm = flint.arb_mat(3, 1)
+            for i in range(3):
+                Jm[i, 0] = J[i]
+            pv = [M.solve(Jm)[i, 0] for i in range(3)]
+            ps = sum(pv, flint.arb(0))
+            return pv, [v / ps for v in pv], [D[i] * pv[i] for i in range(3)]
+
+        p0, ph0, x0 = solve_edges(edges0)
+        p_lo_obs, p_hi_obs = flint.arb("1e100"), flint.arb(0)
+        ph_lo_obs, ph_hi_obs = flint.arb("1e100"), flint.arb(0)
+        x_lo_obs, x_hi_obs = flint.arb("1e100"), flint.arb(0)
+        max_ph_rel = flint.arb(0)
+        max_x_rel_Dp = flint.arb(0)
+        max_x_diff_J = flint.arb(0)
+        x0_l1 = _l1_norm(x0)
+        J_l1 = _l1_norm(J)
+
+        for signs in itertools.product((-1, +1), repeat=6):
+            ep = [edges0[k] * (one_p if signs[k] > 0 else one_m) for k in range(6)]
+            pp, php, xp = solve_edges(ep)
+            dx = sum((abs(xp[i] - x0[i]) for i in range(3)), flint.arb(0))
+            max_x_rel_Dp = max_x_rel_Dp.max(dx / x0_l1)
+            max_x_diff_J = max_x_diff_J.max(dx / J_l1)
+            for i in range(3):
+                p_lo_obs = p_lo_obs.min(pp[i] / p0[i])
+                p_hi_obs = p_hi_obs.max(pp[i] / p0[i])
+                ph_lo_obs = ph_lo_obs.min(php[i] / ph0[i])
+                ph_hi_obs = ph_hi_obs.max(php[i] / ph0[i])
+                x_lo_obs = x_lo_obs.min(xp[i] / x0[i])
+                x_hi_obs = x_hi_obs.max(xp[i] / x0[i])
+                max_ph_rel = max_ph_rel.max(abs(php[i] - ph0[i]) / ph0[i])
+
+        ok_a = bool(
+            mt_p_lo <= p_lo_obs and p_hi_obs <= mt_p_hi
+            and mt_phat_lo <= ph_lo_obs and ph_hi_obs <= mt_phat_hi
+            and mt_x_lo <= x_lo_obs and x_hi_obs <= mt_x_hi
+        )
+        stress_all_ok = stress_all_ok and ok_a
+        stress_results[f"alpha_{alpha_s}"] = {
+            "corners_checked": 64,
+            "Dp_l1_over_J_l1": arb_enclosure(x0_l1 / J_l1, 80, 14),
+            "max_Dweighted_diff_over_J_l1": arb_enclosure(max_x_diff_J, 80, 14),
+            "max_Dweighted_rel_to_Dp": arb_enclosure(max_x_rel_Dp, 80, 14),
+            "max_phat_rel_err": arb_enclosure(max_ph_rel, 80, 14),
+            "observed_p_ratio_range": [arb_enclosure(p_lo_obs, 80, 14), arb_enclosure(p_hi_obs, 80, 14)],
+            "observed_phat_ratio_range": [arb_enclosure(ph_lo_obs, 80, 14), arb_enclosure(ph_hi_obs, 80, 14)],
+            "observed_x_ratio_range": [arb_enclosure(x_lo_obs, 80, 14), arb_enclosure(x_hi_obs, 80, 14)],
+            "all_bounds_hold": ok_a,
+        }
+    flint.ctx.dps = old_dps
+    return {
+        "eps_rate_perturbation": "0.05",
+        "symbolic_matrix_tree_checks": sym_checks,
+        "N3_theoretical_bounds": {
+            "p_ratio_range": [arb_enclosure(mt_p_lo, 80, 14), arb_enclosure(mt_p_hi, 80, 14)],
+            "phat_ratio_range": [arb_enclosure(mt_phat_lo, 80, 14), arb_enclosure(mt_phat_hi, 80, 14)],
+            "x_ratio_range": [arb_enclosure(mt_x_lo, 80, 14), arb_enclosure(mt_x_hi, 80, 14)],
+            "Dp_rel_err_upper_bound": arb_enclosure(mt_x_hi - flint.arb(1), 80, 14),
+        },
+        "extreme_64_corner_stress_test": stress_results,
+        "all_passed": bool(sym_all_ok and stress_all_ok),
     }
 
 
@@ -274,7 +481,7 @@ def _literature_matrix() -> list[dict[str, str]]:
         },
         {
             "framework": "Hartle-Hawking no-boundary / Vilenkin-Linde tunneling (minisuperspace)",
-            "refs": "arXiv:2205.09772v4 Sect. 3 & 4.2 (citing HH 1983, Linde 1983, Vilenkin 1984)",
+            "refs": "arXiv:2205.09772v4 Sect. 3 & 5.2 (citing HH 1983, Linde 1983, Vilenkin 1984)",
             "state_proposal": "Compact Euclidean saddle (e^{+S_dS}) vs outgoing wave at a=0 (e^{-S_dS})",
             "dynamics": "1D homogeneous WDW equation (Airy exact for p=-1)",
             "terminals": "Not built into single-vacuum minisuperspace",
@@ -294,13 +501,13 @@ def _literature_matrix() -> list[dict[str, str]]:
         },
         {
             "framework": "Bousso holographic / causal-patch measure",
-            "refs": "arXiv:hep-th/0605263",
+            "refs": "arXiv:hep-th/0605263; cf. Garriga & Vilenkin arXiv:1210.7540v3 fn. 10",
             "state_proposal": "Initial distribution P^(0) over starting vacua",
             "dynamics": "Absorbing Markov chain (I - eta) P = eta P^(0)",
-            "terminals": "Required (absorbing sinks; exact algebraic dual of LWDW via M=(I-eta)D)",
+            "terminals": "Required (absorbing sinks; known equivalence to sourced watcher / LWDW, reformulated via M=(I-eta)D)",
             "initial_condition_dep": "Yes (linear in P^(0); approaches GSVW if dominated by single ancestor)",
             "boltzmann_brains": "Free iff Gamma_i^tot > Gamma_i^BB for accessible vacua",
-            "controlled_error": "Exact matrix duality proved here; controlled when terminal branching 1-alpha bounded away from 0",
+            "controlled_error": "Reformulation of known relation (1210.7540v3 fn. 10; 2205.09772v4 Sect. 5.2); N-indep. bound when delta_eta < 1-alpha, alpha-indep. Matrix-Tree bound for fixed N",
         },
         {
             "framework": "Scale-factor cutoff measure",
@@ -314,13 +521,13 @@ def _literature_matrix() -> list[dict[str, str]]:
         },
         {
             "framework": "Local Wheeler-DeWitt measure (HH / LV)",
-            "refs": "arXiv:2205.09772v4",
+            "refs": "arXiv:2205.09772v4 (Sect. 5.2-6.2); cf. arXiv:1210.7540v3",
             "state_proposal": "Inhomogeneous WDW H Psi = chi with HH (e^{+S_i}) or LV (e^{-S_i}) source",
             "dynamics": "Stationary current balance M p = J on direct-sum static-patch Hilbert space",
             "terminals": "Logically required (pure-dS no-go for nonzero source flux)",
             "initial_condition_dep": "Yes (explicitly linear in J; overturned only by exponential Gamma_T hierarchy)",
             "boltzmann_brains": "Avoided when terminal decays exceed BB nucleation rates",
-            "controlled_error": "Kappa-free componentwise J-bound; weighted Gamma-bound controlled iff delta_eta < 1-alpha; full H,chi remain open",
+            "controlled_error": "Kappa-free componentwise J-bound; N-indep. sufficient Gamma-bound when delta_eta < 1-alpha; alpha-indep. fixed-network Matrix-Tree bound; full H,chi remain open",
         },
         {
             "framework": "Bayesian accessibility framework",
@@ -347,26 +554,32 @@ def main() -> None:
 
     g_ctrl = _check_gamma_perturbation_bound("0.50", "0.05", "controlled_terminal_buffered")
     g_tight = _check_gamma_perturbation_bound("0.90", "0.01", "moderate_recycling")
-    g_crit = _check_gamma_perturbation_bound("0.99", "0.05", "uncontrolled_near_critical")
+    g_crit = _check_gamma_perturbation_bound("0.99", "0.05", "sufficient_condition_fails_near_critical")
+    mt_bound = _check_matrix_tree_theorem_bound()
     trunc_a = _check_rare_edge_truncation_model_a()
 
     all_passed = bool(
         j_bound_hh["bound_holds_componentwise"]
         and j_bound_lv["bound_holds_componentwise"]
-        and g_ctrl["bound_holds"]
-        and g_tight["bound_holds"]
+        and g_ctrl["sufficient_bound_holds"]
+        and g_tight["sufficient_bound_holds"]
         and (g_crit["in_certified_regime_delta_eta_lt_1_minus_alpha"] is False)
+        and g_ctrl["matrix_tree_bound_holds"]
+        and g_tight["matrix_tree_bound_holds"]
+        and g_crit["matrix_tree_bound_holds"]
+        and mt_bound["all_passed"]
         and trunc_a["all_passed"]
     )
     analytic_ok = bool(
         j_bound_hh["bound_holds_componentwise"]
         and j_bound_lv["bound_holds_componentwise"]
-        and g_ctrl["bound_holds"]
-        and g_tight["bound_holds"]
+        and g_ctrl["sufficient_bound_holds"]
+        and g_tight["sufficient_bound_holds"]
+        and mt_bound["all_passed"]
         and trunc_a["all_passed"]
     )
     out = {
-        "theorem": "Theorem 5: Controlled M-Matrix Perturbation Bounds, Rare-Edge Truncation, and Literature Comparison Matrix",
+        "theorem": "Theorem 5: Controlled M-Matrix and Matrix-Tree Perturbation Bounds, Rare-Edge Truncation, and Literature Comparison Matrix",
         "source_perturbation_bounds_Model_A": {
             "LWDW_HH": j_bound_hh,
             "LWDW_LV": j_bound_lv,
@@ -374,8 +587,9 @@ def main() -> None:
         "gamma_perturbation_regime_comparison": {
             "controlled_alpha_050": g_ctrl,
             "moderate_alpha_090": g_tight,
-            "uncontrolled_alpha_099": g_crit,
+            "near_critical_alpha_099": g_crit,
         },
+        "matrix_tree_alpha_independent_bound": mt_bound,
         "rare_upward_edge_truncation_Model_A": trunc_a,
         "literature_comparison_matrix": _literature_matrix(),
         "analytic": analytic_ok,

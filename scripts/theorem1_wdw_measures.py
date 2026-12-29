@@ -1,13 +1,36 @@
-"""Theorem 1: Algebraic structure of the inhomogeneous Local WDW rate equation,
-pure-dS source no-go, M-matrix positivity, LWDW <-> Causal-Patch duality,
-and unified comparison of landscape measures.
+"""Theorem 1: Self-contained algebraic summary, matrix reformulation, and certified
+verification of known inhomogeneous Local WDW rate-equation properties:
+pure-dS source no-go, M-matrix positivity and invertibility, source-normalization
+invariance, 2x2 closed form, and the reformulation M = (I - eta) D relating
+Local WDW to the sourced watcher equation and Bousso's causal-patch equation.
 
-Primary references:
-  - Hassfeld, Hebecker, Salmhofer, Strauss, Walcher, arXiv:2205.09772v4
-    (Sect. 2.2, 4.2, 5.1; Eqs. (7)-(11), (70)-(86)).
-  - Garriga, Schwartz-Perlov, Vilenkin, Winitzki, arXiv:hep-th/0509184 (GSVW).
-  - Bousso, arXiv:hep-th/0605263 (Causal Patch, Eq. (2)).
-  - Bousso, Freivogel, Yang, arXiv:0808.3770 (Scale Factor Measure).
+Published results summarized and verified here (NOT claimed as new theorems):
+  - Pure-dS source no-go and discrete continuity current: arXiv:2205.09772v4
+    Sect. 5.2 (Eqs. (70)-(72)).
+  - Invertibility of M (nonzero eigenvalues with positive real parts in -M sign
+    convention): arXiv:2205.09772v4 Sect. 5.2 fn. 4, citing GSVW
+    arXiv:hep-th/0509184 Appendix B.
+  - Source-normalization invariance of p_i/p_j: arXiv:2205.09772v4 Sect. 5.2
+    (text below Eq. (82)).
+  - Exact 2x2 closed-form inverse: arXiv:2205.09772v4 Sect. 6.1 (Eqs. (83)-(84)).
+  - Equivalence between sourced rate equation, watcher equation with sources,
+    and Bousso's causal-patch model with an initial distribution:
+    arXiv:2205.09772v4 Sect. 5.2 (text below Eq. (82));
+    Garriga & Vilenkin arXiv:1210.7540v3 Sect. 3.5 Eqs. (3.37)-(3.39), (3.41)
+    (sequentially Eqs. (43)-(45), (47)) and Sect. 4 fn. 10;
+    Bousso arXiv:hep-th/0605263 Eq. (2).
+
+What is added here:
+  - Explicit finite-N (N=2..5) SymPy checks of the current identities and an
+    audit note documenting two minor prose slips in 2205.09772v4 Sect. 2.2
+    (TeX lines 184 and 195; Eq. (10) B <= S_t remains exact).
+  - Compact matrix factorization M = (I - eta) D reformulating the known
+    equivalence, plus explicit SymPy checks (N=2,3) of global terminal-flux
+    conservation, the fixed-ratio zero-terminal Boltzmann limit, and entry
+    weight O_i = D_i p_i cancellation of Gamma_{i->T}.
+  - Certified 80-dps Arb 4-dS + 2-terminal benchmark verifying strict diagonal
+    dominance, entrywise positivity of M^{-1}, Neumann truncation bound (K=80),
+    and Schur-complement GSVW eigensolution.
 """
 
 from __future__ import annotations
@@ -103,8 +126,13 @@ def _check_pure_ds_nogo() -> dict[str, Any]:
 
 
 def _check_two_ds_exact_and_duality() -> dict[str, Any]:
-    """Exact SymPy proofs for the 2-dS + 1-terminal system (2205.09772v4 Eqs. (83)-(86))
-    and the universal N-dS LWDW <-> Bousso Causal-Patch algebraic duality."""
+    """Exact SymPy verification of the published 2-dS + 1-terminal solution
+    (2205.09772v4 Sect. 6.1, Eqs. (83)-(86)), global terminal-flux conservation,
+    zero-terminal detailed-balance limit, and the matrix reformulation
+    M = (I - eta) D of the known equivalence between Local WDW (2205.09772v4
+    Sect. 5.2, Eq. (82)), the sourced watcher equation (Garriga & Vilenkin
+    1210.7540v3 Eqs. (3.37)-(3.39), (3.41), fn. 10), and Bousso's causal patch
+    (hep-th/0605263 Eq. (2))."""
     g12, g21, g1T, g2T, J1, J2, S1, S2, c = sp.symbols(
         "g12 g21 g1T g2T J1 J2 S1 S2 c", positive=True
     )
@@ -136,29 +164,36 @@ def _check_two_ds_exact_and_duality() -> dict[str, Any]:
     )
     db_limit_err = sp.simplify(p_lim_ratio - sp.exp(S1 - S2))
 
-    # LWDW <-> Causal-Patch exact duality (2x2 and 3x3 generic symbolic!)
-    # M = (I - eta) * D, where D = diag(Gamma_i^tot), eta_{ij} = Gamma_{j->i} / Gamma_j^tot
+    # Reformulation M = (I - eta) * D linking published LWDW (2205.09772v4 Eq. (82)),
+    # sourced watcher eq. (1210.7540v3 Eqs. (3.37)-(3.39), (3.41), fn. 10), and
+    # Bousso causal patch (hep-th/0605263 Eq. (2)), with D = diag(Gamma_i^tot),
+    # eta_{ij} = Gamma_{j->i} / Gamma_j^tot (= T~_{ij} in 1210.7540v3).
     duality_ok = True
     duality_details: dict[str, Any] = {}
     for n in (2, 3):
         G = [[sp.Integer(0) if i == j else sp.Symbol(f"G_{i}{j}", positive=True)
               for j in range(n)] for i in range(n)]
         GT = [sp.Symbol(f"GT_{i}", positive=True) for i in range(n)]
-        Jv = sp.Matrix([sp.Symbol(f"J_{i}", positive=True) for i in range(n)])
         Gtot = [sum(G[i][j] for j in range(n) if j != i) + GT[i] for i in range(n)]
         D = sp.diag(*Gtot)
         B = sp.Matrix([[sp.Integer(0) if i == j else G[j][i] for j in range(n)] for i in range(n)])
         Mn = D - B
         eta = B * D.inv()
         fact_err = sp.simplify(Mn - (sp.eye(n) - eta) * D)
-        # Verify N_visit = (I - eta)^{-1} J = D * p identically, and
-        # entry weight O_i = J_i + sum_{j!=i} p_j G_{ji} == p_i Gtot_i == N_visit_i!
-        # Avoid symbolic inverse for n=3 by multiplying on the left by (I - eta)
+        # Verify N_visit = (I - eta)^{-1} J = D * p identically (= X~/xi in 1210.7540v3
+        # with Q = J and T~ = eta), and entry weight O_i = J_i + sum_{j!=i} p_j G_{ji}
+        # == p_i Gtot_i == N_visit_i. Avoid symbolic inverse via left-multiplication.
         pn = sp.Matrix([sp.Symbol(f"p_{i}", positive=True) for i in range(n)])
-        # Substitute Jv = Mn * pn to check algebraic identity directly
         J_from_p = Mn * pn
         entry_from_p = J_from_p + B * pn
         entry_err = sp.simplify(entry_from_p - D * pn)
+        # Check Garriga-Vilenkin 1210.7540v3 Eq. (3.38): (T~ - I) X~ = -xi Q with
+        # T~ = eta, X~/xi = D*p, Q = J, and Eq. (3.41): X_term/xi = sum_j T_{Tj} X_j/xi = sum_j J_j.
+        gv_watcher_err = sp.simplify((eta - sp.eye(n)) * (D * pn) + J_from_p)
+        gv_term_sum = sp.simplify(
+            sum((GT[j] / Gtot[j]) * (Gtot[j] * pn[j]) for j in range(n))
+            - sum(J_from_p[i] for i in range(n))
+        )
         # Check Bousso Eq. (2): (I - eta) P_entry = eta P^(0) with P_entry = B*p, P^(0) = J
         cp_err = sp.simplify((sp.eye(n) - eta) * (B * pn) - eta * J_from_p)
         # Check flux conservation: sum_i GT_i * p_i = sum_i J_i
@@ -166,6 +201,8 @@ def _check_two_ds_exact_and_duality() -> dict[str, Any]:
         ok_d = (
             all(e == 0 for e in fact_err)
             and all(e == 0 for e in entry_err)
+            and all(e == 0 for e in gv_watcher_err)
+            and gv_term_sum == 0
             and all(e == 0 for e in cp_err)
             and cons_err == 0
         )
@@ -173,6 +210,8 @@ def _check_two_ds_exact_and_duality() -> dict[str, Any]:
         duality_details[f"N={n}"] = {
             "factorization_M_eq_I_minus_eta_times_D": bool(all(e == 0 for e in fact_err)),
             "entry_weight_O_eq_D_times_p": bool(all(e == 0 for e in entry_err)),
+            "gv_1210_7540v3_eq3_38_watcher_satisfied": bool(all(e == 0 for e in gv_watcher_err)),
+            "gv_1210_7540v3_eq3_41_terminal_flux_sum": bool(gv_term_sum == 0),
             "bousso_eq2_satisfied_by_Bp": bool(all(e == 0 for e in cp_err)),
             "global_terminal_flux_conservation": bool(cons_err == 0),
             "analytic": bool(ok_d),
@@ -420,7 +459,24 @@ def main() -> None:
         t1_nogo["all_passed"] and t1_2x2["all_passed"] and t1_4x4["all_passed"]
     )
     out = {
-        "theorem": "Theorem 1: Inhomogeneous Local WDW Rate Equation, Terminal Necessity, M-Matrix Positivity, and LWDW-CP Duality",
+        "theorem": "Theorem 1: Self-Contained Summary, Matrix Reformulation M=(I-eta)D, and Certified Verification of Known Local WDW Rate-Equation Properties",
+        "literature_attribution": {
+            "already_published": [
+                "Pure-dS current antisymmetry, zero total divergence, and terminal necessity: arXiv:2205.09772v4 Sect. 5.2 (Eqs. (70)-(72)).",
+                "Invertibility of M (nonzero eigenvalues; negative real parts in GSVW sign convention): arXiv:2205.09772v4 Sect. 5.2 fn. 4, citing GSVW arXiv:hep-th/0509184 Appendix B.",
+                "Source-normalization invariance of p_i/p_j: arXiv:2205.09772v4 Sect. 5.2 (below Eq. (82)).",
+                "Exact 2x2 closed-form solution: arXiv:2205.09772v4 Sect. 6.1 (Eqs. (83)-(84)).",
+                "Relation to sourced watcher rate equation (incl. technically equivalent terminating-ensemble variant): arXiv:2205.09772v4 Sect. 5.2 (below Eq. (82)); Garriga & Vilenkin arXiv:1210.7540v3 Sect. 3.5 Eqs. (3.37)-(3.39), (3.41) (sequentially Eqs. (43)-(45), (47)).",
+                "Equivalence of Bousso's model with an initial distribution and terminal AdS vacua to the sourced watcher model with T_{ja}=Q_j: Garriga & Vilenkin arXiv:1210.7540v3 Sect. 4 fn. 10 (cf. Bousso arXiv:hep-th/0605263 Eq. (2)).",
+                "Standard M-matrix positivity and Neumann series convergence: standard Perron-Frobenius / M-matrix theory (not claimed as new).",
+            ],
+            "added_in_this_work": [
+                "Explicit finite-N (N=2..5) SymPy checks of the discrete current and source-divergence identities.",
+                "Audit note documenting two minor prose slips in arXiv:2205.09772v4 Sect. 2.2 (TeX lines 184 and 195; Eq. (10) B <= S_t remains exact).",
+                "Compact matrix reformulation M = (I - eta) D explicitly tying Eq. (82) of 2205.09772v4, Eqs. (3.38)-(3.39)/(3.41) of 1210.7540v3, Eq. (2) of hep-th/0605263, and entry weight O_i = D_i p_i (2205.09772v4 Sect. 6.2 Eq. (88)).",
+                "Certified 80-dps Arb 4-dS + 2-terminal benchmark (strict diagonal dominance, entrywise positivity, K=80 Neumann bound, Schur-complement GSVW check) and symbolic fixed-ratio zero-terminal limit.",
+            ],
+        },
         "pure_ds_nogo_and_errata": t1_nogo,
         "two_ds_closed_form_and_duality": t1_2x2,
         "four_ds_m_matrix_benchmark": t1_4x4,

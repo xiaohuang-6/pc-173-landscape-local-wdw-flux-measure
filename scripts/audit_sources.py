@@ -5,7 +5,7 @@ from the generated JSON outputs and analytic identities cited from opened
 primary literature (arXiv:2205.09772v4, hep-th/0303194v4, hep-th/0004134v3,
 hep-th/0307049v3, hep-th/0404116v2, hep-th/0509184, hep-th/0601162v2,
 hep-th/0605263, hep-th/0610132v2, 0808.3770, 0808.3778, 1105.0244v2,
-2205.11524v2).
+1210.7540v3, 2205.11524v2).
 """
 
 from __future__ import annotations
@@ -59,13 +59,13 @@ def main() -> None:
     checks: list[dict[str, Any]] = [
         {
             "id": "S01_2205_09772v4_nogo",
-            "source": "arXiv:2205.09772v4 Sect. 4.2",
-            "claim": "sum_{n,m} J_{mn} = 0 on finite H; pure-dS source without terminal sinks impossible",
+            "source": "arXiv:2205.09772v4 Sect. 5.2",
+            "claim": "sum_{n,m} J_{mn} = 0 on finite H; pure-dS source without terminal sinks impossible (published result verified for N=2..5)",
             "passed": bool(t1["pure_ds_nogo_and_errata"]["all_passed"]),
         },
         {
             "id": "S02_2205_09772v4_eq83_86",
-            "source": "arXiv:2205.09772v4 Sect. 5.1 Eqs. (83)-(86)",
+            "source": "arXiv:2205.09772v4 Sect. 6.1 Eqs. (83)-(86)",
             "claim": "Exact 2-dS inverse, global flux conservation, and terminal-hierarchy crossover",
             "passed": bool(t1["two_ds_closed_form_and_duality"]["all_passed"] and t3["phase_crossover_sweep"]["passed"]),
         },
@@ -77,8 +77,8 @@ def main() -> None:
         },
         {
             "id": "S04_bousso_0605263_duality",
-            "source": "arXiv:hep-th/0605263 Eq. (2) vs 2205.09772v4 Eq. (82)",
-            "claim": "Exact M = (I - eta) D duality linking LWDW and Causal Patch (N=2,3 symbolic + Models A,B)",
+            "source": "arXiv:2205.09772v4 Sect. 5.2 Eq. (82); arXiv:1210.7540v3 Eqs. (3.37)-(3.39), (3.41), fn. 10; arXiv:hep-th/0605263 Eq. (2)",
+            "claim": "Reformulation M = (I - eta) D of known equivalence linking LWDW, sourced watcher equation, and Causal Patch (N=2,3 symbolic + Models A,B)",
             "passed": bool(
                 all(v["analytic"] for v in t1["two_ds_closed_form_and_duality"]["lwdw_causal_patch_duality"].values())
                 and float(t3["Model_A_J2"]["solver_diagnostics"]["LWDW_HH_entry_duality_err"]["hi"]) < 1e-70
@@ -159,7 +159,7 @@ def main() -> None:
         },
         {
             "id": "S14_2205_09772v4_eq88_entry_cancel",
-            "source": "arXiv:2205.09772v4 Eq. (88)",
+            "source": "arXiv:2205.09772v4 Sect. 6.2 Eq. (88)",
             "claim": "Entry weight O_i = p_i Gamma_i^tot identity verified on Models A & B and cancels Gamma_T in TD limit",
             "passed": bool(
                 t1["two_ds_closed_form_and_duality"]["terminal_dominated_entry_rate_cancels_gamma_T"]

@@ -245,7 +245,7 @@ def run_tests(skip_manifest: bool) -> bool:
         ("T02_2205_09772v4_sect2_2_errata", bool(t1["pure_ds_nogo_and_errata"]["paper_2205_09772v4_sect2_2_consistency"]["analytic"])),
         ("T03_2ds_exact_inverse_and_flux", bool(t1["two_ds_closed_form_and_duality"]["global_flux_conservation_verified"] and t1["two_ds_closed_form_and_duality"]["exact_inverse_verified"])),
         ("T04_detailed_balance_limit_exp_S", bool(t1["two_ds_closed_form_and_duality"]["zero_terminal_rate_limit_recovers_boltzmann_exp_S"])),
-        ("T05_lwdw_cp_algebraic_duality", bool(all(v["analytic"] for v in t1["two_ds_closed_form_and_duality"]["lwdw_causal_patch_duality"].values()))),
+        ("T05_lwdw_watcher_cp_reformulation", bool(all(v["analytic"] for v in t1["two_ds_closed_form_and_duality"]["lwdw_causal_patch_duality"].values()))),
         ("T06_4ds_M_matrix_neumann_positivity", bool(t1["four_ds_m_matrix_benchmark"]["all_passed"])),
         ("T07_minisuperspace_S4_and_WKB", bool(t2["minisuperspace_airy"]["euclidean_S4_action_eq_minus_SdS"] and t2["minisuperspace_airy"]["wkb_2x_action_eq_SdS"])),
         ("T08_exact_p_minus1_airy_sign_reversal", bool(t2["minisuperspace_airy"]["all_passed"])),
@@ -261,7 +261,13 @@ def run_tests(skip_manifest: bool) -> bool:
         ("T18_entry_weight_gamma_T_cancellation", bool(t1["two_ds_closed_form_and_duality"]["terminal_dominated_entry_rate_cancels_gamma_T"])),
         ("T19_bb_free_and_Lambda_obs_scale", bool(t4["staggering_and_dynamics"]["observed_Lambda_scale_check"]["passed"])),
         ("T20_source_kappa_free_positivity_bound", bool(t5["source_perturbation_bounds_Model_A"]["LWDW_HH"]["bound_holds_componentwise"] and t5["source_perturbation_bounds_Model_A"]["LWDW_LV"]["bound_holds_componentwise"])),
-        ("T21_gamma_perturbation_controlled_vs_critical", bool(t5["gamma_perturbation_regime_comparison"]["controlled_alpha_050"]["bound_holds"] and t5["gamma_perturbation_regime_comparison"]["moderate_alpha_090"]["bound_holds"] and (t5["gamma_perturbation_regime_comparison"]["uncontrolled_alpha_099"]["in_certified_regime_delta_eta_lt_1_minus_alpha"] is False))),
+        ("T21_gamma_sufficient_vs_matrix_tree_bounds", bool(
+            t5["gamma_perturbation_regime_comparison"]["controlled_alpha_050"]["sufficient_bound_holds"]
+            and t5["gamma_perturbation_regime_comparison"]["moderate_alpha_090"]["sufficient_bound_holds"]
+            and (t5["gamma_perturbation_regime_comparison"]["near_critical_alpha_099"]["in_certified_regime_delta_eta_lt_1_minus_alpha"] is False)
+            and t5["gamma_perturbation_regime_comparison"]["near_critical_alpha_099"]["matrix_tree_bound_holds"]
+            and t5["matrix_tree_alpha_independent_bound"]["all_passed"]
+        )),
         ("T22_rare_edge_upward_truncation_bound", bool(t5["rare_upward_edge_truncation_Model_A"]["all_passed"])),
         ("T23_cpp17_independent_verifier", bool(cpp["all_passed"])),
         ("T24_dynamic_source_audit_14_checks", bool(aud["all_passed"] and aud["check_count"] == 14)),

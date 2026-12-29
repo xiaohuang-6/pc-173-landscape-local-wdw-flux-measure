@@ -251,6 +251,23 @@
     "neumann_bound_holds": true,
     "strict_column_diagonal_dominance": true
   },
+  "literature_attribution": {
+    "added_in_this_work": [
+      "Explicit finite-N (N=2..5) SymPy checks of the discrete current and source-divergence identities.",
+      "Audit note documenting two minor prose slips in arXiv:2205.09772v4 Sect. 2.2 (TeX lines 184 and 195; Eq. (10) B <= S_t remains exact).",
+      "Compact matrix reformulation M = (I - eta) D explicitly tying Eq. (82) of 2205.09772v4, Eqs. (3.38)-(3.39)/(3.41) of 1210.7540v3, Eq. (2) of hep-th/0605263, and entry weight O_i = D_i p_i (2205.09772v4 Sect. 6.2 Eq. (88)).",
+      "Certified 80-dps Arb 4-dS + 2-terminal benchmark (strict diagonal dominance, entrywise positivity, K=80 Neumann bound, Schur-complement GSVW check) and symbolic fixed-ratio zero-terminal limit."
+    ],
+    "already_published": [
+      "Pure-dS current antisymmetry, zero total divergence, and terminal necessity: arXiv:2205.09772v4 Sect. 5.2 (Eqs. (70)-(72)).",
+      "Invertibility of M (nonzero eigenvalues; negative real parts in GSVW sign convention): arXiv:2205.09772v4 Sect. 5.2 fn. 4, citing GSVW arXiv:hep-th/0509184 Appendix B.",
+      "Source-normalization invariance of p_i/p_j: arXiv:2205.09772v4 Sect. 5.2 (below Eq. (82)).",
+      "Exact 2x2 closed-form solution: arXiv:2205.09772v4 Sect. 6.1 (Eqs. (83)-(84)).",
+      "Relation to sourced watcher rate equation (incl. technically equivalent terminating-ensemble variant): arXiv:2205.09772v4 Sect. 5.2 (below Eq. (82)); Garriga & Vilenkin arXiv:1210.7540v3 Sect. 3.5 Eqs. (3.37)-(3.39), (3.41) (sequentially Eqs. (43)-(45), (47)).",
+      "Equivalence of Bousso's model with an initial distribution and terminal AdS vacua to the sourced watcher model with T_{ja}=Q_j: Garriga & Vilenkin arXiv:1210.7540v3 Sect. 4 fn. 10 (cf. Bousso arXiv:hep-th/0605263 Eq. (2)).",
+      "Standard M-matrix positivity and Neumann series convergence: standard Perron-Frobenius / M-matrix theory (not claimed as new)."
+    ]
+  },
   "pure_ds_nogo_and_errata": {
     "all_passed": true,
     "finite_N_checks": {
@@ -288,7 +305,7 @@
       "resulting_bound_exact": "Eq. (10): exp(S_t - B) >= 1 <=> B <= S_t"
     }
   },
-  "theorem": "Theorem 1: Inhomogeneous Local WDW Rate Equation, Terminal Necessity, M-Matrix Positivity, and LWDW-CP Duality",
+  "theorem": "Theorem 1: Self-Contained Summary, Matrix Reformulation M=(I-eta)D, and Certified Verification of Known Local WDW Rate-Equation Properties",
   "two_ds_closed_form_and_duality": {
     "all_passed": true,
     "analytic": true,
@@ -302,14 +319,18 @@
         "bousso_eq2_satisfied_by_Bp": true,
         "entry_weight_O_eq_D_times_p": true,
         "factorization_M_eq_I_minus_eta_times_D": true,
-        "global_terminal_flux_conservation": true
+        "global_terminal_flux_conservation": true,
+        "gv_1210_7540v3_eq3_38_watcher_satisfied": true,
+        "gv_1210_7540v3_eq3_41_terminal_flux_sum": true
       },
       "N=3": {
         "analytic": true,
         "bousso_eq2_satisfied_by_Bp": true,
         "entry_weight_O_eq_D_times_p": true,
         "factorization_M_eq_I_minus_eta_times_D": true,
-        "global_terminal_flux_conservation": true
+        "global_terminal_flux_conservation": true,
+        "gv_1210_7540v3_eq3_38_watcher_satisfied": true,
+        "gv_1210_7540v3_eq3_41_terminal_flux_sum": true
       }
     },
     "pure_ds_detailed_balance_kernel_verified": true,
